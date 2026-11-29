@@ -55,8 +55,6 @@ class FormsApi:
                 user_id,
                 form_code,
                 discount_amount=discount,
-                client_admin_id=getattr(client, "admin_id", None),
-                enforce_admin=True,
             )
             if not card:
                 raise ApiNotFoundError(f"Form not found: {form_code}")
