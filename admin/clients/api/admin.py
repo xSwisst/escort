@@ -463,11 +463,19 @@ class AdminApi:
                         code=f.code,
                         name=f.profile.name if f.profile else f.code,
                         age=int(f.profile.age or 0) if f.profile else 0,
+                        height=int(f.profile.height or 0) if f.profile else 0,
+                        bust_size=int(f.profile.bust_size or 0) if f.profile else 0,
+                        one_hour_price=f.pricing.one_hour_price if f.pricing else None,
+                        two_hour_price=f.pricing.two_hour_price if f.pricing else None,
+                        three_hour_price=f.pricing.three_hour_price if f.pricing else None,
+                        overnight_price=f.pricing.overnight_price if f.pricing else None,
                         city_slot=f.publication.city_slot if f.publication else 1,
+                        sort_order=f.publication.sort_order if f.publication else 0,
                         is_visible=f.publication.is_visible if f.publication else True,
                         is_verified=f.publication.is_verified if f.publication else False,
                         has_medical_certificate=f.publication.has_medical_certificate if f.publication else False,
-                        photos=[p.storage_key for p in getattr(f, "photos", [])],
+                        photo_count=len(getattr(f, "photos", []) or []),
+                        created_at=f.created_at,
                     )
                     for f in forms
                 ]
