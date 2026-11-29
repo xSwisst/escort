@@ -169,6 +169,5 @@ async def approve_add_agreement(call: CallbackQuery, state: FSMContext) -> None:
         await call.answer(f"❌ Ошибка создания: {exc}", show_alert=True)
         return
     await state.clear()
-    call.data = "admin:agreements:list"
     await show_agreements_list(call, state)
 

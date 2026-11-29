@@ -169,5 +169,4 @@ async def approve_new_promo(call: CallbackQuery, state: FSMContext) -> None:
     except Exception as exc:
         await call.answer(f"Ошибка создания: {exc}", show_alert=True)
 
-    call.data = "admin:promos:list:1"
-    await show_promos_list(call, state)
+    await show_promos_list(call, state, page=1)

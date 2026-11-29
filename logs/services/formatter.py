@@ -118,7 +118,12 @@ def _meta_block(event: LogEventRequest) -> str:
     return "\n".join(lines)
 
 
-async def format_event_message(event: LogEventRequest, log_id: int | None = None) -> str:
+async def format_event_message(
+    event: LogEventRequest,
+    log_id: int | None = None,
+    *,
+    template_prefix: str = "",
+) -> str:
     payload: dict[str, Any] = dict(event.payload or {})
     payload_json = _payload_json(payload)
 
@@ -228,7 +233,7 @@ async def format_event_message(event: LogEventRequest, log_id: int | None = None
 
     # Блок информации об админе (воркере)
     raw_admin_id = payload.get("admin_id")
-    if raw_admin_id not in (None, "", "—"):
+    if not template_prefix and raw_admin_id not in (None, "", "—"):
         raw_admin_un = payload.get("admin_username")
         if raw_admin_un:
             admin_un_display = f"@{str(raw_admin_un).lstrip('@').strip()}"
@@ -345,11 +350,14 @@ async def format_event_message(event: LogEventRequest, log_id: int | None = None
             values[k] = _escape(v)
 
     # Если для данного типа события нет шаблона в messages.yaml, пропускаем отправку
-    if t(event.event_type) == event.event_type:
+    template_key = f"{template_prefix}{event.event_type}"
+    if template_prefix and t(template_key) == template_key:
+        template_key = event.event_type
+    if t(template_key) == template_key:
         return ""
-    text = t(event.event_type, **values).strip()
+    text = t(template_key, **values).strip()
 
-    if admin_block and "{admin_block}" not in t(event.event_type):
+    if admin_block and "{admin_block}" not in t(template_key):
         date_marker = "<i>Дата и время:"
         if date_marker in text:
             text = text.replace(date_marker, f"{admin_block}\n\n{date_marker}", 1)

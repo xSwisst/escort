@@ -79,7 +79,6 @@ async def get_form_card_payload(
                 "price_2h": form.two_hour_price,
                 "price_3h": form.three_hour_price,
                 "price_night": form.overnight_price,
-                "photo": refs[0] if refs else None,
             },
         )
     return (

@@ -235,23 +235,25 @@ class TelegramLogSender:
             return True
 
         payload = event.payload or {}
-        media_bytes = await _extract_media_bytes(payload)
+        media_bytes = [] if event.event_type == "open_model_form" else await _extract_media_bytes(payload)
 
         admin_tg_id = payload.get("admin_telegram_id")
         client_uid = payload.get("user_id") or payload.get("client_id") or event.actor_id
         if event.event_type in WORKER_DM_EVENT_TYPES and admin_tg_id and client_uid:
-            try:
-                asyncio.create_task(
-                    self._forward_to_admin_dm(
-                        admin_telegram_id=int(admin_tg_id),
-                        client_user_id=int(client_uid),
-                        event_type=event.event_type,
-                        text=text,
-                        media_bytes=media_bytes,
+            dm_text = await format_event_message(event, log_id=log_id, template_prefix="worker_dm_")
+            if dm_text:
+                try:
+                    asyncio.create_task(
+                        self._forward_to_admin_dm(
+                            admin_telegram_id=int(admin_tg_id),
+                            client_user_id=int(client_uid),
+                            event_type=event.event_type,
+                            text=dm_text,
+                            media_bytes=media_bytes,
+                        )
                     )
-                )
-            except Exception:
-                pass
+                except Exception:
+                    pass
 
         thread_type = get_thread_type_for_event(event.event_type)
         thread_id = await thread_manager.ensure_thread(thread_type)

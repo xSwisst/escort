@@ -121,15 +121,15 @@ async def _render_text_menu(call: CallbackQuery, text: str, reply_markup=None) -
 @router.callback_query(F.data == "admin:forms:city")
 async def choose_city(call: CallbackQuery, state: FSMContext) -> None:
     await state.clear()
-    call.data = "admin:forms:city:1:1"
-    await show_forms_list(call, state)
+    await show_forms_list(call, state, city_slot=1, page=1)
 
 
 @router.callback_query(F.data.startswith("admin:forms:city:"))
-async def show_forms_list(call: CallbackQuery, state: FSMContext) -> None:
-    parts = call.data.split(":")
-    city_slot = 1
-    page = int(parts[4]) if len(parts) > 4 else 1
+async def show_forms_list(call: CallbackQuery, state: FSMContext, city_slot: int | None = None, page: int | None = None) -> None:
+    if city_slot is None or page is None:
+        parts = call.data.split(":")
+        city_slot = int(parts[3]) if len(parts) > 3 and parts[3].isdigit() else 1
+        page = int(parts[4]) if len(parts) > 4 and parts[4].isdigit() else 1
 
     admin_id = await _resolve_admin_id(call.from_user)
     forms_resp = await api_client.admin.list_forms(city_slot=city_slot, admin_id=admin_id)
@@ -584,8 +584,9 @@ def _can_delete_param(form: Any, param_name: str) -> bool:
 
 
 @router.callback_query(F.data.startswith("admin:form:edit:"))
-async def edit_model_params_menu(call: CallbackQuery) -> None:
-    code = call.data.split(":")[3]
+async def edit_model_params_menu(call: CallbackQuery, code: str | None = None) -> None:
+    if not code:
+        code = call.data.split(":")[3]
     def _format_price(val: int | None) -> str:
         return f"{val} ₽" if val is not None else "—"
 
@@ -774,8 +775,7 @@ async def approve_edit_param(call: CallbackQuery, state: FSMContext) -> None:
         await api_client.admin.update_form(code, update_payload, admin_id=admin_id)
         await call.answer("✅ Изменено")
         if is_default:
-            call.data = f"admin:form:edit:{code}"
-            await edit_model_params_menu(call)
+            await edit_model_params_menu(call, code=code)
         else:
             await show_model_card(call, state, code=code)
     except Exception as exc:
@@ -823,8 +823,7 @@ async def approve_delete_param(call: CallbackQuery, state: FSMContext) -> None:
         await call.answer(t("va_model_param_deleted_answer"))
         await state.clear()
         if param_name in _DEFAULT_PARAMS:
-            call.data = f"admin:form:edit:{code}"
-            await edit_model_params_menu(call)
+            await edit_model_params_menu(call, code=code)
         else:
             await show_model_card(call, state, code=code)
     except Exception as exc:
@@ -834,10 +833,11 @@ async def approve_delete_param(call: CallbackQuery, state: FSMContext) -> None:
 # ── Управление фотографиями ───────────────────────────────────────────────────
 
 @router.callback_query(F.data.startswith("admin:form:photos:"))
-async def show_form_photos(call: CallbackQuery, state: FSMContext) -> None:
-    parts = call.data.split(":")
-    code = parts[3]
-    index = int(parts[4])
+async def show_form_photos(call: CallbackQuery, state: FSMContext, code: str | None = None, index: int | None = None) -> None:
+    if code is None or index is None:
+        parts = call.data.split(":")
+        code = parts[3]
+        index = int(parts[4])
 
     admin_id = await _resolve_admin_id(call.from_user)
     form = await api_client.admin.get_form(code, admin_id=admin_id)
@@ -890,8 +890,7 @@ async def delete_form_photo(call: CallbackQuery, state: FSMContext) -> None:
         await call.answer(f"Ошибка удаления: {exc}", show_alert=True)
         return
 
-    call.data = f"admin:form:photos:{code}:0"
-    await show_form_photos(call, state)
+    await show_form_photos(call, state, code=code, index=0)
 
 
 async def _flush_add_album(user_id: int, bot: Bot, state: FSMContext):
@@ -958,10 +957,11 @@ async def process_add_photo(message: Message, state: FSMContext) -> None:
 # ── Отзывы (Reviews) ─────────────────────────────────────────────────────────
 
 @router.callback_query(F.data.startswith("admin:form:reviews:"))
-async def show_reviews(call: CallbackQuery) -> None:
-    parts = call.data.split(":")
-    code = parts[3]
-    page = int(parts[4])
+async def show_reviews(call: CallbackQuery, code: str | None = None, page: int | None = None) -> None:
+    if code is None or page is None:
+        parts = call.data.split(":")
+        code = parts[3]
+        page = int(parts[4])
 
     reviews_resp = await api_client.admin.list_reviews(code)
     reviews = reviews_resp.items
@@ -1006,8 +1006,7 @@ async def delete_review(call: CallbackQuery) -> None:
 
     await api_client.admin.delete_review(review_id)
     await call.answer(t("model_review_deleted"))
-    call.data = f"admin:form:reviews:{code}:1"
-    await show_reviews(call)
+    await show_reviews(call, code=code, page=1)
 
 
 @router.callback_query(F.data.startswith("admin:form:review:add:"))
@@ -1106,10 +1105,11 @@ async def process_add_review(message: Message, state: FSMContext, bot: Bot) -> N
 # ── Услуги (Services) ────────────────────────────────────────────────────────
 
 @router.callback_query(F.data.startswith("admin:form:services:"))
-async def show_services(call: CallbackQuery) -> None:
-    parts = call.data.split(":")
-    code = parts[3]
-    page = int(parts[4])
+async def show_services(call: CallbackQuery, code: str | None = None, page: int | None = None) -> None:
+    if code is None or page is None:
+        parts = call.data.split(":")
+        code = parts[3]
+        page = int(parts[4])
 
     services_resp = await api_client.admin.list_services(code)
     services = services_resp.items
@@ -1147,8 +1147,7 @@ async def delete_service(call: CallbackQuery) -> None:
 
     await api_client.admin.delete_service(service_id)
     await call.answer(t("model_service_deleted"))
-    call.data = f"admin:form:services:{code}:1"
-    await show_services(call)
+    await show_services(call, code=code, page=1)
 
 
 @router.callback_query(F.data.startswith("admin:form:service:add:"))
@@ -1234,10 +1233,11 @@ async def process_add_service(message: Message, state: FSMContext, bot: Bot) -> 
 # ── Дополнительные услуги (Additionals) ───────────────────────────────────────
 
 @router.callback_query(F.data.startswith("admin:form:additionals:"))
-async def show_additionals(call: CallbackQuery) -> None:
-    parts = call.data.split(":")
-    code = parts[3]
-    page = int(parts[4])
+async def show_additionals(call: CallbackQuery, code: str | None = None, page: int | None = None) -> None:
+    if code is None or page is None:
+        parts = call.data.split(":")
+        code = parts[3]
+        page = int(parts[4])
 
     adds_resp = await api_client.admin.list_additionals(code)
     additionals = adds_resp.items
@@ -1275,8 +1275,7 @@ async def delete_additional(call: CallbackQuery) -> None:
 
     await api_client.admin.delete_additional(add_id)
     await call.answer(t("model_additional_deleted"))
-    call.data = f"admin:form:additionals:{code}:1"
-    await show_additionals(call)
+    await show_additionals(call, code=code, page=1)
 
 
 @router.callback_query(F.data.startswith("admin:form:additional:add:"))
@@ -1373,10 +1372,11 @@ async def process_add_additional(message: Message, state: FSMContext, bot: Bot) 
 # ── Смена позиций (Positions) ─────────────────────────────────────────────────
 
 @router.callback_query(F.data.startswith("admin:forms:positions:"))
-async def show_positions(call: CallbackQuery) -> None:
-    parts = call.data.split(":")
-    city_slot = int(parts[3])
-    page = int(parts[4])
+async def show_positions(call: CallbackQuery, city_slot: int | None = None, page: int | None = None) -> None:
+    if city_slot is None or page is None:
+        parts = call.data.split(":")
+        city_slot = int(parts[3])
+        page = int(parts[4])
 
     admin_id = await _resolve_admin_id(call.from_user)
     forms_resp = await api_client.admin.list_forms(city_slot=city_slot, admin_id=admin_id)
@@ -1403,8 +1403,7 @@ async def pos_up(call: CallbackQuery) -> None:
     else:
         await call.answer()
 
-    call.data = f"admin:forms:positions:{city_slot}:1"
-    await show_positions(call)
+    await show_positions(call, city_slot=city_slot, page=1)
 
 
 @router.callback_query(F.data.startswith("admin:form:pos-down:"))
@@ -1424,8 +1423,7 @@ async def pos_down(call: CallbackQuery) -> None:
     else:
         await call.answer()
 
-    call.data = f"admin:forms:positions:{city_slot}:1"
-    await show_positions(call)
+    await show_positions(call, city_slot=city_slot, page=1)
 
 
 # ── Удаление анкеты ───────────────────────────────────────────────────────────
@@ -1439,8 +1437,7 @@ async def confirm_delete_model(call: CallbackQuery, state: FSMContext) -> None:
         city_slot = form.city_slot
         await api_client.admin.delete_form(code, admin_id=admin_id)
         await call.answer(t("model_deleted_answer"))
-        call.data = f"admin:forms:city:{city_slot}:1"
-        await show_forms_list(call, state)
+        await show_forms_list(call, state, city_slot=city_slot, page=1)
     except Exception as exc:
         await call.answer(f"Ошибка удаления: {exc}", show_alert=True)
 

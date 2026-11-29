@@ -312,3 +312,213 @@ mailing: |
   <blockquote>{text}</blockquote>
 
   <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+
+# ── Личные логи воркера (ЛС) ──────────────────────────────────────────────────
+worker_dm_new_user: |
+  <blockquote><b><tg-emoji emoji-id="5278345512058133854">✨</tg-emoji> › Новый клиент</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_agreement_accepted: |
+  <blockquote><b><tg-emoji emoji-id="5276323389915570402">✨</tg-emoji> › Принятие соглашения</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_add_city: |
+  <blockquote><b><tg-emoji emoji-id="5276314014001969354">✨</tg-emoji> › Клиент указал город</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <blockquote><b><tg-emoji emoji-id="5278317079374633314">✨</tg-emoji> › Информация о действии</b></blockquote>
+  Город: <b>{city}</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_change_of_city: |
+  <blockquote><b><tg-emoji emoji-id="5276314014001969354">✨</tg-emoji> › Клиент сменил город</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <blockquote><b><tg-emoji emoji-id="5278317079374633314">✨</tg-emoji> › Информация о действии</b></blockquote>
+  Старый город: <b>{old_city}</b>
+  Новый город: <b>{new_city}</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_add_address: |
+  <blockquote><b><tg-emoji emoji-id="5276367091207808640">✨</tg-emoji> › Клиент добавил адрес</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <blockquote><b><tg-emoji emoji-id="5278317079374633314">✨</tg-emoji> › Информация о действии</b></blockquote>
+  Название: <b>{address_name}</b>
+  Адрес: <b>{address}</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_remove_address: |
+  <blockquote><b><tg-emoji emoji-id="5276367091207808640">✨</tg-emoji> › Клиент удалил адрес</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <blockquote><b><tg-emoji emoji-id="5278317079374633314">✨</tg-emoji> › Информация о действии</b></blockquote>
+  Название: <b>{address_name}</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_payment_request: |
+  <blockquote><b><tg-emoji emoji-id="5276181067584287537">✨</tg-emoji> › {payment_request_title}</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <blockquote><b><tg-emoji emoji-id="5278317079374633314">✨</tg-emoji> › Информация о действии</b></blockquote>
+  ID заявки: <code>{order_number}</code>
+  Модель: <b>{model_info}</b>
+  Тариф: <b>{tariff_plan}</b>
+  Доп. услуги: <b>{additional}</b>
+  Встреча: <b>{meet_info}</b>
+  Метод оплаты: <b>{payment_method}</b>
+  Сумма: <b>{amount} ₽</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_get_check_of_top_up: |
+  <blockquote><b><tg-emoji emoji-id="5276378524410755195">✨</tg-emoji> › Клиент отправил чек при пополнении</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <blockquote><b><tg-emoji emoji-id="5278317079374633314">✨</tg-emoji> › Информация о действии</b></blockquote>
+  ID заявки: <code>{order_number}</code>
+  Метод оплаты: <b>{payment_method}</b>
+  Сумма: <b>{amount} ₽</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_get_check_of_payment_private_channel: |
+  <blockquote><b><tg-emoji emoji-id="5276378524410755195">✨</tg-emoji> › Клиент отправил чек при оплате приватного канала</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <blockquote><b><tg-emoji emoji-id="5278317079374633314">✨</tg-emoji> › Информация о действии</b></blockquote>
+  ID заявки: <code>{order_number}</code>
+  Модель: <b>{model_info}</b>
+  Метод оплаты: <b>{payment_method}</b>
+  Сумма: <b>{amount} ₽</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_get_check_of_payment_model: |
+  <blockquote><b><tg-emoji emoji-id="5276378524410755195">✨</tg-emoji> › Клиент отправил чек при оплате модели</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <blockquote><b><tg-emoji emoji-id="5278317079374633314">✨</tg-emoji> › Информация о действии</b></blockquote>
+  ID заявки: <code>{order_number}</code>
+  Модель: <b>{model_info}</b>
+  Тариф: <b>{tariff_plan}</b>
+  Метод оплаты: <b>{payment_method}</b>
+  Сумма: <b>{amount} ₽</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_message_to_support: |
+  <blockquote><b><tg-emoji emoji-id="5276236949403773129">✨</tg-emoji> › Клиент написал в поддержку</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_open_support_section: |
+  <blockquote><b><tg-emoji emoji-id="5276326559601437329">✨</tg-emoji> › Клиент открыл раздел поддержки</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_promocode_activated: |
+  <blockquote><b><tg-emoji emoji-id="5278742216712429326">✨</tg-emoji> › Клиент активировал промокод</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <blockquote><b><tg-emoji emoji-id="5278317079374633314">✨</tg-emoji> › Информация о промокоде</b></blockquote>
+  Промокод: <code>{code}</code>
+  Сумма: <b>{amount} ₽</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_open_model_form: |
+  <blockquote><b><tg-emoji emoji-id="5276186784185755393">✨</tg-emoji> › Клиент открыл анкету</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <blockquote><b><tg-emoji emoji-id="5278317079374633314">✨</tg-emoji> › Информация об анкете #{form_id}</b></blockquote>
+  Код: <code>{code}</code>
+  Имя: <b>{model_name}</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
+
+worker_dm_new_order: |
+  <blockquote><b><tg-emoji emoji-id="5278384355742360230">✨</tg-emoji> › Клиент оформил модель</b></blockquote>
+
+  <blockquote><b><tg-emoji emoji-id="5276371072642493917">✨</tg-emoji> › Информация о клиенте #{id}</b></blockquote>
+  Имя: <b>{client_name}</b>
+  ID: <code>{user_id}</code>
+  Username: <b>{username_display}</b>
+
+  <blockquote><b><tg-emoji emoji-id="5278317079374633314">✨</tg-emoji> › Информация о заказе #{order_id}</b></blockquote>
+  Код модели: <code>{code}</code>
+  Имя модели: <b>{model_name}</b>
+  Тариф: <b>{tariff_plan}</b>
+  Доп. услуги: <b>{additionals}</b>
+  Место встречи: <b>{place}</b>
+  Время встречи: <b>{meeting_time}</b>
+  Сумма: <b>{amount} ₽</b>
+
+  <i>Дата и время: <b>{date_time} (МСК)</b></i>
