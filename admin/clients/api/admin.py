@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import httpx
+
+logger = logging.getLogger(__name__)
 
 from core.settings import settings
 from services.admin_service import AdminService
@@ -122,17 +125,12 @@ class AdminApi:
             return AdminClientListResponse(
                 items=[
                     AdminClientItem(
-                        id=c.id,
                         user_id=c.user_id,
                         first_name=c.first_name,
                         last_name=c.last_name,
                         username=c.username,
                         avatar_url=getattr(c, "avatar_url", None),
-                        primary_city=c.primary_city,
-                        secondary_city=c.secondary_city,
-                        active_city_slot=c.active_city_slot,
                         active_city=(c.secondary_city if int(c.active_city_slot or 1) == 2 and c.secondary_city else (c.primary_city or c.secondary_city)),
-                        balance=c.balance,
                         is_banned=bool(c.is_banned),
                         is_pinned=bool(getattr(c, "is_pinned", False)),
                         registered_at=c.registered_at,
@@ -375,7 +373,6 @@ class AdminApi:
                         event_type=log.event_type,
                         title=log.title,
                         description=log.description,
-                        payload=log.payload or {},
                         created_at=log.created_at,
                     )
                     for log in items
@@ -446,9 +443,7 @@ class AdminApi:
     async def delete_agreement(self, agreement_id: str) -> ActionStatusResponse:
         async with resolve_session() as session:
             admin = AdminService(session)
-            ag = await admin.agreements.get_by(agreement_id=agreement_id)
-            if ag:
-                await admin.agreements._session.delete(ag)
+            await admin.delete_agreement(agreement_id)
             return ActionStatusResponse(ok=True)
 
     # ── Forms (Models) ────────────────────────────────────────────────────────
@@ -619,37 +614,37 @@ class AdminApi:
 
     # ── Reviews ───────────────────────────────────────────────────────────────
 
+    @staticmethod
+    def _to_review_item(r: Any) -> ReviewItem:
+        return ReviewItem(
+            id=r.id,
+            form_code=r.form_code,
+            author=r.author or "",
+            review_date=str(r.review_date) if r.review_date else "",
+            body=r.body or "",
+            score=int(r.score or 0),
+            created_at=r.created_at,
+        )
+
     async def list_reviews(self, code: str) -> ReviewsListResponse:
         async with resolve_session() as session:
             admin = AdminService(session)
             reviews = await admin.forms.get_reviews(code)
-            return ReviewsListResponse(
-                items=[
-                    ReviewItem(
-                        id=r.id,
-                        author=r.author,
-                        review_date=str(r.review_date) if r.review_date else None,
-                        body=r.body,
-                        score=int(r.score or 0),
-                    )
-                    for r in reviews
-                ]
-            )
+            return ReviewsListResponse(items=[self._to_review_item(r) for r in reviews])
 
     async def create_review(self, code: str, payload: dict[str, Any]) -> ReviewItem:
         async with resolve_session() as session:
             admin = AdminService(session)
             r = await admin.forms.create_review(code, payload)
-            return ReviewItem(
-                id=r.id,
-                author=r.author,
-                review_date=str(r.review_date) if r.review_date else None,
-                body=r.body,
-                score=int(r.score or 0),
-            )
+            return self._to_review_item(r)
 
     async def update_review(self, review_id: int, payload: dict[str, Any]) -> ReviewItem:
-        return ReviewItem(id=review_id, score=0)
+        async with resolve_session() as session:
+            admin = AdminService(session)
+            r = await admin.forms.update_review(review_id, payload)
+            if not r:
+                raise ApiNotFoundError(f"Review not found: {review_id}")
+            return self._to_review_item(r)
 
     async def delete_review(self, review_id: int) -> ActionStatusResponse:
         async with resolve_session() as session:
@@ -659,35 +654,34 @@ class AdminApi:
 
     # ── Services ──────────────────────────────────────────────────────────────
 
+    @staticmethod
+    def _to_service_item(s: Any) -> ServiceItem:
+        return ServiceItem(
+            id=s.id,
+            form_code=s.form_code,
+            name=s.name,
+            created_at=s.created_at,
+        )
+
     async def list_services(self, code: str) -> ServicesListResponse:
         async with resolve_session() as session:
             admin = AdminService(session)
             services = await admin.forms.get_services(code)
-            return ServicesListResponse(
-                items=[
-                    ServiceItem(
-                        id=s.id,
-                        name=s.name,
-                        is_included=bool(s.is_included),
-                        extra_price=s.extra_price,
-                    )
-                    for s in services
-                ]
-            )
+            return ServicesListResponse(items=[self._to_service_item(s) for s in services])
 
     async def create_service(self, code: str, payload: dict[str, Any]) -> ServiceItem:
         async with resolve_session() as session:
             admin = AdminService(session)
             s = await admin.forms.create_service(code, payload)
-            return ServiceItem(
-                id=s.id,
-                name=s.name,
-                is_included=bool(s.is_included),
-                extra_price=s.extra_price,
-            )
+            return self._to_service_item(s)
 
     async def update_service(self, service_id: int, payload: dict[str, Any]) -> ServiceItem:
-        return ServiceItem(id=service_id, name="", is_included=False)
+        async with resolve_session() as session:
+            admin = AdminService(session)
+            s = await admin.forms.update_service(service_id, payload)
+            if not s:
+                raise ApiNotFoundError(f"Service not found: {service_id}")
+            return self._to_service_item(s)
 
     async def delete_service(self, service_id: int) -> ActionStatusResponse:
         async with resolve_session() as session:
@@ -697,35 +691,35 @@ class AdminApi:
 
     # ── Additionals ───────────────────────────────────────────────────────────
 
+    @staticmethod
+    def _to_additional_item(a: Any) -> AdditionalItem:
+        return AdditionalItem(
+            id=a.id,
+            form_code=a.form_code,
+            name=a.name,
+            price=int(a.price or 0),
+            created_at=a.created_at,
+        )
+
     async def list_additionals(self, code: str) -> AdditionalsListResponse:
         async with resolve_session() as session:
             admin = AdminService(session)
             adds = await admin.forms.get_additionals(code)
-            return AdditionalsListResponse(
-                items=[
-                    AdditionalItem(
-                        id=a.id,
-                        name=a.name,
-                        price=int(a.price or 0),
-                        is_available=bool(a.is_available),
-                    )
-                    for a in adds
-                ]
-            )
+            return AdditionalsListResponse(items=[self._to_additional_item(a) for a in adds])
 
     async def create_additional(self, code: str, payload: dict[str, Any]) -> AdditionalItem:
         async with resolve_session() as session:
             admin = AdminService(session)
             a = await admin.forms.create_additional(code, payload)
-            return AdditionalItem(
-                id=a.id,
-                name=a.name,
-                price=int(a.price or 0),
-                is_available=bool(a.is_available),
-            )
+            return self._to_additional_item(a)
 
     async def update_additional(self, additional_id: int, payload: dict[str, Any]) -> AdditionalItem:
-        return AdditionalItem(id=additional_id, name="", price=0, is_available=True)
+        async with resolve_session() as session:
+            admin = AdminService(session)
+            a = await admin.forms.update_additional(additional_id, payload)
+            if not a:
+                raise ApiNotFoundError(f"Additional not found: {additional_id}")
+            return self._to_additional_item(a)
 
     async def delete_additional(self, additional_id: int) -> ActionStatusResponse:
         async with resolve_session() as session:
@@ -735,21 +729,19 @@ class AdminApi:
 
     # ── Promos ────────────────────────────────────────────────────────────────
 
+    @staticmethod
+    def _to_promo_item(p: Any) -> PromoItem:
+        return PromoItem(
+            name=p.code,
+            discount=int(p.discount_amount or 0),
+            created_at=p.created_at,
+        )
+
     async def list_promos(self, *, admin_id: int | None = None) -> PromosListResponse:
         async with resolve_session() as session:
             admin = AdminService(session)
             promos = await admin.list_promos(admin_id=admin_id)
-            return PromosListResponse(
-                items=[
-                    PromoItem(
-                        id=p.id,
-                        name=p.code,
-                        discount=int(p.discount_amount or 0),
-                        created_at=p.created_at,
-                    )
-                    for p in promos
-                ]
-            )
+            return PromosListResponse(items=[self._to_promo_item(p) for p in promos])
 
     async def create_promo(self, payload: dict[str, Any], *, admin_id: int | None = None) -> PromoItem:
         async with resolve_session() as session:
@@ -757,7 +749,7 @@ class AdminApi:
             code = payload.get("name") or payload.get("code")
             discount = payload.get("discount") or payload.get("discount_amount") or 0
             p = await admin.create_promo(code=code, discount_amount=discount, admin_id=admin_id)
-            return PromoItem(id=p.id, name=p.code, discount=int(p.discount_amount or 0), created_at=p.created_at)
+            return self._to_promo_item(p)
 
     async def delete_promo(self, name: str, *, admin_id: int | None = None) -> ActionStatusResponse:
         async with resolve_session() as session:
@@ -767,21 +759,27 @@ class AdminApi:
 
     # ── Cards ─────────────────────────────────────────────────────────────────
 
+    @staticmethod
+    def _to_card_item(c: Any) -> CardItem:
+        return CardItem(
+            id=c.id,
+            card_number=c.card_number,
+            min_amount=int(c.min_amount),
+            max_amount=int(c.max_amount),
+            is_active=bool(c.is_active),
+            is_deleted=bool(c.is_deleted),
+            created_by=c.created_by,
+            created_at=c.created_at,
+            updated_at=c.updated_at,
+        )
+
     async def list_cards(self) -> CardsListResponse:
         async with resolve_session() as session:
             admin = AdminService(session)
             cards = await admin.list_cards()
             return CardsListResponse(
-                items=[
-                    CardItem(
-                        id=c.id,
-                        card_number=c.card_number,
-                        min_amount=c.min_amount,
-                        max_amount=c.max_amount,
-                        is_active=bool(c.is_active),
-                    )
-                    for c in cards
-                ]
+                items=[self._to_card_item(c) for c in cards],
+                total=len(cards),
             )
 
     async def create_card(self, payload: dict[str, Any]) -> CardItem:
@@ -791,14 +789,9 @@ class AdminApi:
                 card_number=payload["card_number"],
                 min_amount=payload["min_amount"],
                 max_amount=payload["max_amount"],
+                created_by=payload.get("created_by"),
             )
-            return CardItem(
-                id=c.id,
-                card_number=c.card_number,
-                min_amount=c.min_amount,
-                max_amount=c.max_amount,
-                is_active=bool(c.is_active),
-            )
+            return self._to_card_item(c)
 
     async def toggle_card(self, card_id: int) -> CardItem:
         async with resolve_session() as session:
@@ -806,13 +799,7 @@ class AdminApi:
             c = await admin.toggle_card(card_id)
             if not c:
                 raise ApiNotFoundError(f"Card not found: {card_id}")
-            return CardItem(
-                id=c.id,
-                card_number=c.card_number,
-                min_amount=c.min_amount,
-                max_amount=c.max_amount,
-                is_active=bool(c.is_active),
-            )
+            return self._to_card_item(c)
 
     async def delete_card(self, card_id: int) -> ActionStatusResponse:
         async with resolve_session() as session:

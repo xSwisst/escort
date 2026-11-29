@@ -53,7 +53,7 @@ class AdminService:
     async def list_cards(self, include_deleted: bool = False) -> list[Card]:
         return await self.cards.list_cards(include_deleted=include_deleted)
 
-    async def create_card(self, *, card_number: str, min_amount: int, max_amount: int, created_by: int | None = None) -> Card:
+    async def create_card(self, *, card_number: str, min_amount: int, max_amount: int, created_by: str | None = None) -> Card:
         return await self.cards.create_card(
             card_number=card_number,
             min_amount=min_amount,
