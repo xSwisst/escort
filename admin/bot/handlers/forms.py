@@ -358,21 +358,17 @@ async def _flush_new_album(user_id: int, bot: Bot, state: FSMContext):
 
     items = buf.get("items", [])[:20]
     data = await state.get_data()
-    photos_data = list(data.get("new_form_photos") or [])
+    photo_fids: list[str] = list(data.get("new_form_photos") or [])
 
     for item in items:
-        fid = item["fid"]
-        try:
-            file_io = io.BytesIO()
-            await bot.download(fid, destination=file_io)
-            photos_data.append(file_io.getvalue())
-        except Exception:
-            logger.exception("Failed to download photo %s", fid)
+        fid = item.get("fid")
+        if fid and fid not in photo_fids:
+            photo_fids.append(str(fid))
 
-    if not photos_data:
+    if not photo_fids:
         return
 
-    await state.update_data(new_form_photos=photos_data)
+    await state.update_data(new_form_photos=photo_fids[:20])
     city_slot = int(data.get("new_form_city_slot") or 1)
     bot_msg_id = data.get("va_message_id")
     chat_id = data.get("va_chat_id") or user_id
@@ -388,7 +384,7 @@ async def _flush_new_album(user_id: int, bot: Bot, state: FSMContext):
         price_2h=data.get("new_form_price_2h", 0),
         price_3h=data.get("new_form_price_3h", 0),
         price_night=data.get("new_form_price_night", 0),
-        photos_count=len(photos_data),
+        photos_count=len(photo_fids[:20]),
     )
     markup = kb_approve_new_model(city_slot)
 
@@ -466,8 +462,8 @@ async def new_model_approve(call: CallbackQuery, state: FSMContext) -> None:
     data = await state.get_data()
     city_slot = int(data.get("new_form_city_slot") or 1)
 
-    raw_photos = data.get("new_form_photos") or []
-    if not raw_photos:
+    photo_fids = data.get("new_form_photos") or []
+    if not photo_fids:
         await call.answer("❗️ Сначала отправьте хотя бы 1 фотографию", show_alert=True)
         return
 
@@ -484,9 +480,18 @@ async def new_model_approve(call: CallbackQuery, state: FSMContext) -> None:
         "is_visible": True,
     }
 
-    files = [("files", (f"photo_{i}.jpg", b_data, "image/jpeg")) for i, b_data in enumerate(raw_photos)]
-
     await call.answer("Создание анкеты...")
+    files = []
+    for i, fid in enumerate(photo_fids):
+        try:
+            file_io = io.BytesIO()
+            await call.bot.download(fid, destination=file_io)
+            raw = file_io.getvalue()
+            if raw:
+                files.append(("files", (f"photo_{i}.jpg", raw, "image/jpeg")))
+        except Exception:
+            logger.exception("Failed to download photo %s", fid)
+
     try:
         admin_id = await _resolve_admin_id(call.from_user)
         created = await api_client.admin.create_form(form_data, files=files if files else None, admin_id=admin_id)
