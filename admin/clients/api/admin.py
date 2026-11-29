@@ -502,17 +502,16 @@ class AdminApi:
                 three_hour_price=pr.three_hour_price if pr else None,
                 overnight_price=pr.overnight_price if pr else None,
                 city_slot=pub.city_slot if pub else 1,
+                sort_order=pub.sort_order if pub else 0,
                 is_visible=pub.is_visible if pub else True,
                 is_verified=pub.is_verified if pub else False,
                 has_medical_certificate=pub.has_medical_certificate if pub else False,
                 public_channel_url=pub.public_channel_url if pub else None,
                 photos=[p.storage_key for p in getattr(f, "photos", [])],
                 rating=float(f.rating or 0.0),
-                orders_count=int(f.orders_count or 0),
-                has_private_channel=bool(priv and priv.is_enabled),
-                private_channel_url=priv.channel_url if priv else None,
-                private_channel_price=priv.subscription_price if priv else None,
-                private_channel_period=priv.subscription_period_days if priv else None,
+                orders=int(f.orders_count or 0),
+                created_at=f.created_at,
+                updated_at=getattr(f, "updated_at", None),
             )
 
     async def create_form(
