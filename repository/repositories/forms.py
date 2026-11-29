@@ -1,6 +1,6 @@
 from typing import Sequence
 
-from sqlalchemy import or_, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -52,9 +52,9 @@ class FormRepository(BaseRepository[Form]):
         """
         pk_str = str(pk).strip()
         if pk_str.isdigit():
-            stmt = select(Form).where(or_(Form.code == pk_str, Form.id == int(pk_str)))
+            stmt = select(Form).where(or_(func.lower(Form.code) == pk_str.lower(), Form.id == int(pk_str)))
         else:
-            stmt = select(Form).where(Form.code == pk_str)
+            stmt = select(Form).where(func.lower(Form.code) == pk_str.lower())
 
         if include_profile:
             stmt = stmt.options(selectinload(Form.profile))

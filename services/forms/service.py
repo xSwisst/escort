@@ -130,10 +130,10 @@ class FormService:
             if not is_static and (client_admin_id is None or form.admin_id != client_admin_id):
                 return None
 
-        reviews = await self.get_reviews(form_code)
-        services = await self.get_services(form_code)
-        additionals = await self.get_additionals(form_code)
-        is_fav = await self.is_favorite(user_id, form_code)
+        reviews = await self.get_reviews(form.code)
+        services = await self.get_services(form.code)
+        additionals = await self.get_additionals(form.code)
+        is_fav = await self.is_favorite(user_id, form.code)
 
         profile = form.profile
         pricing = form.pricing

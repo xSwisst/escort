@@ -45,7 +45,7 @@ async def process_search(msg: Message, state: FSMContext, bot: Bot):
     await msg.delete()
     data = await state.get_data()
     bot_msg_id = data.get("bot_msg_id") or (msg.message_id - 1)
-    code = (msg.text or "").strip().upper()
+    code = (msg.text or "").strip()
     if not code:
         return
 

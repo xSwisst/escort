@@ -18,11 +18,23 @@ from services import (
 )
 
 current_session_var: ContextVar[AsyncSession | None] = ContextVar("current_session_var", default=None)
+_default_session_maker: async_sessionmaker[AsyncSession] | None = None
 
 
 def get_current_session() -> AsyncSession | None:
     """Return the current AsyncSession from context, if available."""
     return current_session_var.get()
+
+
+def set_default_session_maker(session_maker: async_sessionmaker[AsyncSession]) -> None:
+    """Register the application's primary session_maker for background/HTTP tasks."""
+    global _default_session_maker
+    _default_session_maker = session_maker
+
+
+def get_default_session_maker() -> async_sessionmaker[AsyncSession] | None:
+    """Return the registered application session_maker, if available."""
+    return _default_session_maker
 
 
 class DatabaseMiddleware(BaseMiddleware):
@@ -39,6 +51,7 @@ class DatabaseMiddleware(BaseMiddleware):
     def __init__(self, session_maker: async_sessionmaker[AsyncSession]) -> None:
         super().__init__()
         self.session_maker = session_maker
+        set_default_session_maker(session_maker)
 
     async def __call__(
         self,
