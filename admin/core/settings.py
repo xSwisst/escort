@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     LOGS_API_URL: str = "http://logs:8006"
     LOGS_SECRET_KEY: str = ""
 
+    PHOTOS_API_URL: str = "http://photos:8005"
+    PHOTOS_SECRET_KEY: str = ""
+    PHOTOS_AUDIENCE: str = "photos_service"
+
     OWNER_ID: int = 0
 
     model_config = SettingsConfigDict(case_sensitive=True, extra="ignore")

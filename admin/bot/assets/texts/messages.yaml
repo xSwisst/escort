@@ -2765,3 +2765,20 @@ admin_settings_client_logs_caption: |-
   <blockquote>📜 <b>Действия клиентов</b></blockquote>
 
   Нажмите на тип лога, чтобы включить или выключить уведомления в личные сообщения:
+
+agreement_not_found: '❌ Соглашение не найдено.'
+ban_updated: '✅ Статус блокировки обновлён.'
+client_not_found: '😔 Клиент не найден.'
+client_updated: '✅ Данные клиента обновлены.'
+send_message_fail: '❌ Не удалось отправить сообщение клиенту.'
+client_ban_disabled: '🟢 Нет'
+client_ban_enabled: '🔴 Да'
+model_photos_add_prompt: |-
+  📸 <b>Добавление фотографий</b>
+
+  Отправьте от 1 до 20 фотографий:
+model_photos_added: '✅ Фотографии добавлены.'
+model_photos_deleted: '🗑 Фотография удалена.'
+model_photos_empty: '📷 У этой анкеты пока нет фотографий.'
+model_review_invalid: '❗️ Некорректный формат отзыва.'
+model_toggled: '✅ Параметр анкеты обновлён.'

@@ -514,6 +514,48 @@ class AdminApi:
                 updated_at=getattr(f, "updated_at", None),
             )
 
+    @staticmethod
+    async def _upload_model_photos(files: list[tuple] | None) -> list[str]:
+        if not files:
+            return []
+        from shared.auth import create_service_token
+
+        secret = settings.PHOTOS_SECRET_KEY or settings.API_SECRET_KEY
+        if not secret:
+            logger.warning("PHOTOS_SECRET_KEY / API_SECRET_KEY is empty, cannot upload model photos")
+            return []
+
+        token = create_service_token(
+            secret_key=secret,
+            issuer="admin",
+            audience=settings.PHOTOS_AUDIENCE or "photos_service",
+            ttl_hours=1,
+        )
+        headers = {"Authorization": f"Bearer {token}"}
+        base = settings.PHOTOS_API_URL.rstrip("/")
+        urls: list[str] = []
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            for item in files:
+                # item is ("files", (filename, bytes, content_type)) or (filename, bytes, content_type)
+                file_tuple = item[1] if len(item) == 2 and isinstance(item[1], tuple) else item
+                try:
+                    resp = await client.post(
+                        f"{base}/internal/v1/files",
+                        params={"category": "models"},
+                        headers=headers,
+                        files={"file": file_tuple},
+                    )
+                    if resp.status_code == 200:
+                        payload = resp.json()
+                        url = payload.get("public_url") or payload.get("path")
+                        if url:
+                            urls.append(url)
+                    else:
+                        logger.warning("photos upload failed status=%s body=%s", resp.status_code, resp.text[:200])
+                except Exception as exc:
+                    logger.warning("photos upload error: %s", exc)
+        return urls
+
     async def create_form(
         self,
         form_data: dict[str, Any],
@@ -521,9 +563,12 @@ class AdminApi:
         *,
         admin_id: int | None = None,
     ) -> FormDetailResponse:
+        urls = await self._upload_model_photos(files)
         async with resolve_session() as session:
             admin = AdminService(session)
             f = await admin.forms.create_form(form_data, admin_id=admin_id)
+            if urls:
+                await admin.forms.add_photos(f.code, urls)
             return await self.get_form(f.code, admin_id=admin_id)
 
     async def update_form(self, code: str, payload: dict[str, Any], *, admin_id: int | None = None) -> FormDetailResponse:
@@ -555,8 +600,15 @@ class AdminApi:
             await admin.forms.swap_positions(code_a, code_b)
             return ActionStatusResponse(ok=True)
 
-    async def add_form_photos(self, code: str, files: list[tuple]) -> ActionStatusResponse:
-        return ActionStatusResponse(ok=True)
+    async def add_form_photos(self, code: str, files: list[tuple], *, admin_id: int | None = None) -> ActionStatusResponse:
+        urls = await self._upload_model_photos(files)
+        if not urls:
+            return ActionStatusResponse(ok=False)
+        async with resolve_session() as session:
+            admin = AdminService(session)
+            await admin.forms.get_form(code, admin_id=admin_id)
+            await admin.forms.add_photos(code, urls)
+            return ActionStatusResponse(ok=True)
 
     async def delete_form_photo(self, code: str, index: int, *, admin_id: int | None = None) -> ActionStatusResponse:
         async with resolve_session() as session:
